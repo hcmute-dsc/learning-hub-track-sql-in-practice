@@ -6,7 +6,7 @@ Mười câu, mỗi câu chạm vào một nhóm kỹ năng chính. Mọi đáp 
 
 ### Cơ bản
 
-**Câu 1 (Ngày 3-5).** Lấy tất cả đơn hàng trong 3 tháng gần nhất tính đến ngày 17/10/2026, sắp xếp theo thời gian đặt.
+**Câu 1 (bài “SELECT và WHERE, truy vấn và lọc dữ liệu”, “ORDER BY và LIMIT, sắp xếp và phân trang”, “Toán tử, biểu thức và hàm thường dùng”).** Lấy tất cả đơn hàng trong 3 tháng gần nhất tính đến ngày 17/10/2026, sắp xếp theo thời gian đặt.
 
 > Gợi ý: Viết điều kiện trên chính cột `order_date`, dùng `INTERVAL '3 months'`.
 
@@ -33,12 +33,12 @@ Kết quả:
 | 39 | 15 | 2026-10-05 09:00:00+07 | paid |
 | 40 | 3 | 2026-10-14 22:00:00+07 | pending |
 
-Trong ứng dụng thật, thay `DATE '2026-10-17'` bằng `CURRENT_DATE`. Ở đây dùng ngày cố định để kết quả không thay đổi theo ngày bạn chạy. Điều kiện viết trực tiếp trên cột `order_date` (không bọc hàm quanh cột) nên dùng được index nếu có ([Ngày 28](../../lessons/05-sql-query-optimization.md)).
+Trong ứng dụng thật, thay `DATE '2026-10-17'` bằng `CURRENT_DATE`. Ở đây dùng ngày cố định để kết quả không thay đổi theo ngày bạn chạy. Điều kiện viết trực tiếp trên cột `order_date` (không bọc hàm quanh cột) nên dùng được index nếu có ([Tối ưu truy vấn](../../lessons/05-sql-query-optimization.md)).
 
 > **Ghi chú dialect:** MySQL viết `order_date >= CURDATE() - INTERVAL 3 MONTH` (hoặc `DATE_SUB(CURDATE(), INTERVAL 3 MONTH)`), SQL Server viết `order_date >= DATEADD(MONTH, -3, CAST(GETDATE() AS DATE))`.
 </details>
 
-**Câu 2 ([Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)).** Tìm những khách hàng chưa từng đặt đơn nào.
+**Câu 2 ([Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)).** Tìm những khách hàng chưa từng đặt đơn nào.
 
 <details>
 <summary>Đáp án</summary>
@@ -60,10 +60,10 @@ Kết quả:
 | 16 | Tạ Quang Sơn | 2025-11-20 |
 | 17 | Châu Ngọc Trâm | 2026-01-15 |
 
-Đây là anti-join. Cách viết tương đương: `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)` ([Ngày 11](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)).
+Đây là anti-join. Cách viết tương đương: `WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id)` ([Truy vấn con (subquery) và CTE](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)).
 </details>
 
-**Câu 3 ([Ngày 8](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e), [9](/lessons/0e099bb5-7564-5554-948b-ae363d597116), [13](/lessons/5c8090fb-1075-5af9-8068-54c1aa6e9f08)).** Phân loại các đơn đã thanh toán thành ba nhóm theo giá trị: lớn (từ 20 triệu), vừa (5 đến dưới 20 triệu), nhỏ (dưới 5 triệu). Mỗi nhóm có bao nhiêu đơn và tổng doanh thu bao nhiêu?
+**Câu 3 ([Hàm tổng hợp (COUNT, SUM, AVG, MIN, MAX)](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e), [Nhóm dữ liệu với GROUP BY và HAVING](/lessons/0e099bb5-7564-5554-948b-ae363d597116), [CASE và tổng hợp có điều kiện](/lessons/5c8090fb-1075-5af9-8068-54c1aa6e9f08)).** Phân loại các đơn đã thanh toán thành ba nhóm theo giá trị: lớn (từ 20 triệu), vừa (5 đến dưới 20 triệu), nhỏ (dưới 5 triệu). Mỗi nhóm có bao nhiêu đơn và tổng doanh thu bao nhiêu?
 
 > Gợi ý: Tính tổng tiền từng đơn trước (CTE), rồi mới phân nhóm bằng `CASE`.
 
@@ -104,7 +104,7 @@ Phải tính tổng tiền từng đơn trước (trong CTE), rồi mới phân 
 
 ### Vận dụng
 
-**Câu 4 ([Ngày 17](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc)).** Viết function `so_don_cua_khach` nhận vào `customer_id` và trả về số đơn đã thanh toán của khách đó.
+**Câu 4 ([Function và Stored Procedure](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc)).** Viết function `so_don_cua_khach` nhận vào `customer_id` và trả về số đơn đã thanh toán của khách đó.
 
 <details>
 <summary>Đáp án</summary>
@@ -137,7 +137,7 @@ DROP FUNCTION so_don_cua_khach(INT);
 ```
 </details>
 
-**Câu 5 ([Ngày 29](/lessons/50e4b038-854f-5f1b-a81e-c5bc4637b19f)).** Xếp hạng khách hàng theo tổng chi tiêu, in 5 khách đứng đầu.
+**Câu 5 ([Window function và truy vấn đệ quy](/lessons/50e4b038-854f-5f1b-a81e-c5bc4637b19f)).** Xếp hạng khách hàng theo tổng chi tiêu, in 5 khách đứng đầu.
 
 <details>
 <summary>Đáp án</summary>
@@ -174,7 +174,7 @@ Kết quả:
 Khách hạng 2 là Nguyễn Văn An **số 15**, không phải khách 1 cùng tên. In kèm `customer_id` để không nhầm.
 </details>
 
-**Câu 6 ([Ngày 22](../../lessons/01-sql-json-practice.md)).** Liệt kê các sản phẩm có RAM từ 16 GB trở lên (thông tin nằm trong cột JSONB `attributes`), kèm tên CPU.
+**Câu 6 ([Làm việc với JSON và JSONB](../../lessons/01-sql-json-practice.md)).** Liệt kê các sản phẩm có RAM từ 16 GB trở lên (thông tin nằm trong cột JSONB `attributes`), kèm tên CPU.
 
 <details>
 <summary>Đáp án</summary>
@@ -200,7 +200,7 @@ Kết quả:
 `->>` lấy giá trị dạng text, nên phải ép sang `int` trước khi so sánh số. Sản phẩm không có khóa `ram_gb` (hoặc `attributes` là NULL) cho ra NULL và tự bị loại.
 </details>
 
-**Câu 7 ([Ngày 19](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)).** Tạo view `v_doanh_thu_thang` cho biết số đơn và doanh thu mỗi tháng (chỉ đơn đã thanh toán), rồi dùng view để xem các tháng từ 07/2026.
+**Câu 7 ([View và materialized view](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)).** Tạo view `v_doanh_thu_thang` cho biết số đơn và doanh thu mỗi tháng (chỉ đơn đã thanh toán), rồi dùng view để xem các tháng từ 07/2026.
 
 <details>
 <summary>Đáp án</summary>
@@ -230,7 +230,7 @@ Kết quả:
 | 2026-09 | 2 | 17630000 |
 | 2026-10 | 1 | 39980000 |
 
-`COUNT(DISTINCT o.order_id)` vì sau JOIN với `order_items`, một đơn nhiều dòng hàng sẽ xuất hiện nhiều lần (bẫy nhân dòng ở [Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)). Dọn view:
+`COUNT(DISTINCT o.order_id)` vì sau JOIN với `order_items`, một đơn nhiều dòng hàng sẽ xuất hiện nhiều lần (bẫy nhân dòng ở [Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)). Dọn view:
 
 ```sql
 DROP VIEW v_doanh_thu_thang;
@@ -239,7 +239,7 @@ DROP VIEW v_doanh_thu_thang;
 
 ### Thử thách
 
-**Câu 8 ([Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38), [16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).** Bán 2 chuột Logitech G102 (`ACC-001`) cho khách 16 tại cửa hàng, nhân viên 4 bán. Việc này gồm ba bước: tạo đơn, thêm dòng hàng, trừ tồn kho. Viết sao cho ba bước thành công cùng nhau hoặc không bước nào có hiệu lực. Để không làm thay đổi dữ liệu mẫu, kết thúc bằng `ROLLBACK` thay cho `COMMIT`.
+**Câu 8 ([Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38), [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).** Bán 2 chuột Logitech G102 (`ACC-001`) cho khách 16 tại cửa hàng, nhân viên 4 bán. Việc này gồm ba bước: tạo đơn, thêm dòng hàng, trừ tồn kho. Viết sao cho ba bước thành công cùng nhau hoặc không bước nào có hiệu lực. Để không làm thay đổi dữ liệu mẫu, kết thúc bằng `ROLLBACK` thay cho `COMMIT`.
 
 > Gợi ý: Đặt ba bước giữa `BEGIN` và `ROLLBACK`; lấy id đơn vừa tạo bằng `RETURNING` hoặc `currval`.
 
@@ -289,10 +289,10 @@ Những điểm cần thấy:
 - `currval(pg_get_serial_sequence('orders', 'order_id'))` lấy id vừa sinh trong **chính phiên này**, nên an toàn khi nhiều người cùng đặt hàng. Trong code ứng dụng, bạn đọc giá trị trả về từ `RETURNING order_id` rồi truyền vào câu sau.
 - `unit_price` lấy từ `price` hiện tại, đúng quy ước "giá lúc mua" của DSC Shop.
 - Chạy lại lần nữa bạn sẽ thấy `order_id` là 42, 43... Sequence **không** quay lui khi `ROLLBACK`, nên id có thể bị "nhảy số". Đó là hành vi bình thường, đừng dựa vào id liên tục.
-- Trong thực tế, bước trừ kho nên kiểm tra đủ hàng (`CHECK (stock_quantity >= 0)` của bảng sẽ chặn số âm) và khi nhiều người mua cùng lúc thì cần khóa dòng `SELECT ... FOR UPDATE` ([Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).
+- Trong thực tế, bước trừ kho nên kiểm tra đủ hàng (`CHECK (stock_quantity >= 0)` của bảng sẽ chặn số âm) và khi nhiều người mua cùng lúc thì cần khóa dòng `SELECT ... FOR UPDATE` ([Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).
 </details>
 
-**Câu 9 ([Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [28](../../lessons/05-sql-query-optimization.md)).** Một đồng đội viết truy vấn đếm đơn năm 2025 như sau và than "chạy chậm khi bảng có hàng triệu dòng, dù đã có index trên `order_date`". Vì sao? Viết lại cho tốt hơn, và nêu quy trình chung để tối ưu một truy vấn chậm.
+**Câu 9 ([Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [Tối ưu truy vấn](../../lessons/05-sql-query-optimization.md)).** Một đồng đội viết truy vấn đếm đơn năm 2025 như sau và than "chạy chậm khi bảng có hàng triệu dòng, dù đã có index trên `order_date`". Vì sao? Viết lại cho tốt hơn, và nêu quy trình chung để tối ưu một truy vấn chậm.
 
 ```sql
 SELECT COUNT(*) AS so_don_2025
@@ -320,7 +320,7 @@ Kết quả (cả hai cách đều cho cùng số trên DSC Shop):
 
 Dùng `< '2026-01-01'` thay cho `<= '2025-12-31'` vì `order_date` là `TIMESTAMPTZ`: đơn lúc 15 giờ ngày 31/12 lớn hơn `'2025-12-31 00:00'` và sẽ bị bỏ sót.
 
-Quy trình chung ([Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910), [20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [28](../../lessons/05-sql-query-optimization.md)):
+Quy trình chung ([Index](/lessons/5e972586-b489-513f-b017-17ea2a430910), [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [Tối ưu truy vấn](../../lessons/05-sql-query-optimization.md)):
 
 1. Đo trước: `EXPLAIN (ANALYZE, BUFFERS)` để thấy thời gian thật, kiểu scan, số dòng ước lượng so với thực tế.
 2. Tìm nguyên nhân: Seq Scan trên bảng lớn với điều kiện chọn lọc cao, ước lượng lệch xa thực tế (chạy `ANALYZE`), Sort hoặc Hash tràn ra đĩa, vòng Nested Loop quá nhiều lần.
@@ -328,7 +328,7 @@ Quy trình chung ([Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910), [20
 4. Đo lại với cùng dữ liệu và ghi số trước/sau. Không đo thì không biết mình đã tối ưu hay chưa.
 </details>
 
-**Câu 10 ([Ngày 23](../../lessons/02-sql-connect-apps.md), [30](../../lessons/06-database-security.md)).** Bạn sẽ ngăn SQL injection thế nào trong một API đăng nhập? Viết đoạn code Python minh họa cách đúng, và nói rõ mật khẩu được lưu và kiểm tra ra sao.
+**Câu 10 ([Kết nối SQL từ ứng dụng](../../lessons/02-sql-connect-apps.md), [Bảo mật cơ sở dữ liệu](../../lessons/06-database-security.md)).** Bạn sẽ ngăn SQL injection thế nào trong một API đăng nhập? Viết đoạn code Python minh họa cách đúng, và nói rõ mật khẩu được lưu và kiểm tra ra sao.
 
 <details>
 <summary>Đáp án</summary>
@@ -336,7 +336,7 @@ Quy trình chung ([Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910), [20
 Hai nguyên tắc:
 
 1. **Không bao giờ ghép chuỗi** dữ liệu người dùng vào câu SQL. Luôn dùng truy vấn tham số hóa: câu SQL và dữ liệu được gửi tách nhau, nên dữ liệu không bao giờ bị hiểu thành lệnh SQL.
-2. **Không lưu mật khẩu dạng rõ** và không kiểm tra đăng nhập kiểu `WHERE username = ? AND password = ?` với mật khẩu dạng rõ. Lưu chuỗi hash có salt (bcrypt, argon2). Cách ưu tiên: lấy hash ra theo username rồi so sánh ở tầng ứng dụng. So bằng `crypt()` của pgcrypto ngay trong SQL cũng đúng ([Ngày 30](../../lessons/06-database-security.md), Cách 2), nhưng mật khẩu dạng rõ phải đi qua câu SQL gửi tới server.
+2. **Không lưu mật khẩu dạng rõ** và không kiểm tra đăng nhập kiểu `WHERE username = ? AND password = ?` với mật khẩu dạng rõ. Lưu chuỗi hash có salt (bcrypt, argon2). Cách ưu tiên: lấy hash ra theo username rồi so sánh ở tầng ứng dụng. So bằng `crypt()` của pgcrypto ngay trong SQL cũng đúng ([Bảo mật cơ sở dữ liệu](../../lessons/06-database-security.md), Cách 2), nhưng mật khẩu dạng rõ phải đi qua câu SQL gửi tới server.
 
 ```python
 import bcrypt
@@ -353,7 +353,7 @@ def dang_nhap(conn: psycopg.Connection, username: str, password: str) -> bool:
     return bcrypt.checkpw(password.encode("utf-8"), row[0].encode("utf-8"))
 ```
 
-Cách sai cần tránh: `f"SELECT ... WHERE username = '{username}'"`. Chỉ cần nhập `' OR '1'='1' --` là câu SQL bị đổi nghĩa. Ngoài ra, user mà ứng dụng dùng để kết nối database chỉ nên có đúng quyền nó cần (`GRANT SELECT, INSERT ...` trên các bảng cần thiết), không dùng `postgres` ([Ngày 30](../../lessons/06-database-security.md)).
+Cách sai cần tránh: `f"SELECT ... WHERE username = '{username}'"`. Chỉ cần nhập `' OR '1'='1' --` là câu SQL bị đổi nghĩa. Ngoài ra, user mà ứng dụng dùng để kết nối database chỉ nên có đúng quyền nó cần (`GRANT SELECT, INSERT ...` trên các bảng cần thiết), không dùng `postgres` ([Bảo mật cơ sở dữ liệu](../../lessons/06-database-security.md)).
 </details>
 
 ---

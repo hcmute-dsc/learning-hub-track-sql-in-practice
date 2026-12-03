@@ -1,7 +1,7 @@
 ---
 uid: "aed122a8-95bc-5eac-bd3e-08ba93cc624d"
 slug: "database-security"
-title: "Ngày 30: Bảo mật cơ sở dữ liệu"
+title: "Bảo mật cơ sở dữ liệu"
 summary: "Role/user, `GRANT`/`REVOKE`, quyền tối thiểu, row-level security nhắc qua, demo SQL injection trong code, lưu mật khẩu bằng hash, sao lưu `pg_dump`/`pg_restore`"
 estimatedMinutes: 105
 objectives:
@@ -27,7 +27,7 @@ license: "MIT"
 - Lưu và kiểm tra mật khẩu bằng hash có salt (bcrypt), không bao giờ so sánh mật khẩu dạng rõ.
 - Sao lưu schema `shop` bằng `pg_dump`, khôi phục vào một database mới bằng `pg_restore` và kiểm tra lại.
 
-**Cần biết trước:** [Ngày 19](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d) (view), [Ngày 17](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) (PL/pgSQL), [Ngày 23](02-sql-connect-apps.md) (kết nối từ ứng dụng, truy vấn tham số hóa).
+**Cần biết trước:** [View và materialized view](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d) (view), [Function và Stored Procedure](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) (PL/pgSQL), [Kết nối SQL từ ứng dụng](02-sql-connect-apps.md) (kết nối từ ứng dụng, truy vấn tham số hóa).
 
 Bài này tạo role (cấp cluster, dùng chung cho mọi database trên server) và sửa quyền của database `sql_challenge`. Cuối bài có mục dọn dẹp. Muốn đưa dữ liệu `shop` về như cũ, chạy lại hai file init (mục "Làm lại từ đầu" trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu)).
 
@@ -167,7 +167,7 @@ Từ máy bạn (Python, DBeaver...), dùng connection string `postgresql://repo
 
 ## Quyền tối thiểu cho ứng dụng
 
-Ở [Ngày 23](02-sql-connect-apps.md) code kết nối bằng `postgres`, một superuser. Nếu ứng dụng bị khai thác (injection, lộ mật khẩu trong file cấu hình), kẻ tấn công có toàn quyền: xóa bảng, đọc lương nhân viên, thậm chí chạy lệnh hệ điều hành qua `COPY ... PROGRAM`. Ứng dụng thật phải dùng user riêng, chỉ có đúng quyền nghiệp vụ cần.
+Ở [Kết nối SQL từ ứng dụng](02-sql-connect-apps.md) code kết nối bằng `postgres`, một superuser. Nếu ứng dụng bị khai thác (injection, lộ mật khẩu trong file cấu hình), kẻ tấn công có toàn quyền: xóa bảng, đọc lương nhân viên, thậm chí chạy lệnh hệ điều hành qua `COPY ... PROGRAM`. Ứng dụng thật phải dùng user riêng, chỉ có đúng quyền nghiệp vụ cần.
 
 Ứng dụng bán hàng của DSC Shop cần: đọc danh mục, sản phẩm, khách, đơn; tạo khách, đơn, dòng hàng, thanh toán; trừ tồn kho; đổi trạng thái đơn. Không cần xóa gì, không cần đọc `employees`, không cần đổi giá:
 
@@ -226,7 +226,7 @@ Lệnh này áp dụng cho bảng do chính role chạy lệnh (ở đây là `p
 
 ## Chỉ cho xem một số cột
 
-Nhân viên chăm sóc khách hàng cần gọi điện cho khách, nhưng không cần email hay ngày sinh. Có hai cách: quyền mức cột, hoặc một view chỉ chứa các cột được phép ([Ngày 19](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)) rồi cấp quyền trên view.
+Nhân viên chăm sóc khách hàng cần gọi điện cho khách, nhưng không cần email hay ngày sinh. Có hai cách: quyền mức cột, hoặc một view chỉ chứa các cột được phép ([View và materialized view](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)) rồi cấp quyền trên view.
 
 ```sql
 CREATE ROLE support_staff NOLOGIN;
@@ -445,7 +445,7 @@ DEALLOCATE find_orders;
 | 22 | delivered |
 | 34 | delivered |
 
-Lần `EXECUTE` thứ hai trả về 0 dòng: chuỗi `' OR '1'='1` chỉ là một email lạ. Driver như psycopg và pg làm đúng việc này cho bạn mỗi khi dùng `%s` hay `$1` (xem [Ngày 23](02-sql-connect-apps.md)), nên trong code ứng dụng bạn không cần tự viết `PREPARE`.
+Lần `EXECUTE` thứ hai trả về 0 dòng: chuỗi `' OR '1'='1` chỉ là một email lạ. Driver như psycopg và pg làm đúng việc này cho bạn mỗi khi dùng `%s` hay `$1` (xem [Kết nối SQL từ ứng dụng](02-sql-connect-apps.md)), nên trong code ứng dụng bạn không cần tự viết `PREPARE`.
 
 > **Ghi chú dialect:** MySQL viết `PREPARE stmt FROM 'SELECT ... WHERE email = ?'; SET @e = '...'; EXECUTE stmt USING @e;`. PostgreSQL không dùng cú pháp này mà dùng `PREPARE ten(kieu) AS ... $1` và `EXECUTE ten(gia_tri)` như trên.
 

@@ -1,7 +1,7 @@
 ---
 uid: "0b4131f9-7ef0-5b68-b628-ea29ac9fb40d"
 slug: "sql-connect-apps"
-title: "Ngày 23: Kết nối SQL từ ứng dụng"
+title: "Kết nối SQL từ ứng dụng"
 summary: "Python (psycopg 3) và Node.js (pg); truy vấn tham số hóa và vì sao chặn được SQL injection; connection pool; transaction từ code; xử lý lỗi; ORM và vấn đề N+1"
 estimatedMinutes: 95
 objectives:
@@ -25,7 +25,7 @@ license: "MIT"
 - Viết được một nghiệp vụ nhiều câu lệnh (đặt hàng, trừ kho) trong một transaction từ code: kiểm tra số dòng bị ảnh hưởng, ROLLBACK khi lỗi, thử lại khi gặp lỗi tuần tự hóa hoặc deadlock.
 - Nhận ra vấn đề N+1 và viết lại thành một truy vấn.
 
-**Cần biết trước:** [Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT, UPDATE, RETURNING), [Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (transaction, isolation level), [Ngày 17](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) (procedure).
+**Cần biết trước:** [Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT, UPDATE, RETURNING), [Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (transaction, isolation level), [Function và Stored Procedure](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) (procedure).
 
 ## Ứng dụng nói chuyện với PostgreSQL như thế nào
 
@@ -70,7 +70,7 @@ $env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/sql_challenge
 export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/sql_challenge"
 ```
 
-Dự án thật thường để biến này trong file `.env` (và thêm `.env` vào `.gitignore`). User `postgres` là superuser, chỉ dùng khi học. Ứng dụng thật nên dùng một user riêng chỉ có đúng các quyền cần thiết; [Ngày 30](06-database-security.md) sẽ tạo user như vậy.
+Dự án thật thường để biến này trong file `.env` (và thêm `.env` vào `.gitignore`). User `postgres` là superuser, chỉ dùng khi học. Ứng dụng thật nên dùng một user riêng chỉ có đúng các quyền cần thiết; [Bảo mật cơ sở dữ liệu](06-database-security.md) sẽ tạo user như vậy.
 
 Cài thư viện:
 
@@ -189,7 +189,7 @@ sql = f"SELECT order_id, status FROM orders o JOIN customers c ON c.customer_id 
 conn.execute(sql)
 ```
 
-Nếu người dùng gõ vào ô email chuỗi `' OR '1'='1`, câu SQL thành `... WHERE c.email = '' OR '1'='1'`, điều kiện luôn đúng và trả về đơn hàng của mọi khách. Đây là SQL injection. [Ngày 30](06-database-security.md) có demo đầy đủ (kể cả đọc trộm lương nhân viên) và sơ đồ so sánh hai cách.
+Nếu người dùng gõ vào ô email chuỗi `' OR '1'='1`, câu SQL thành `... WHERE c.email = '' OR '1'='1'`, điều kiện luôn đúng và trả về đơn hàng của mọi khách. Đây là SQL injection. [Bảo mật cơ sở dữ liệu](06-database-security.md) có demo đầy đủ (kể cả đọc trộm lương nhân viên) và sơ đồ so sánh hai cách.
 
 Cách đúng là truy vấn tham số hóa (parameterized query):
 
@@ -321,7 +321,7 @@ Số trên máy bạn sẽ khác, nhưng chênh lệch cỡ hàng chục lần l
 
 ## Transaction từ code
 
-Đặt một đơn hàng gồm nhiều bước: tạo dòng `orders`, trừ kho từng sản phẩm, thêm `order_items`. Các bước phải thành công cùng nhau hoặc không bước nào được giữ lại (tính nguyên tử, xem [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).
+Đặt một đơn hàng gồm nhiều bước: tạo dòng `orders`, trừ kho từng sản phẩm, thêm `order_items`. Các bước phải thành công cùng nhau hoặc không bước nào được giữ lại (tính nguyên tử, xem [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)).
 
 ### Python
 
@@ -403,9 +403,9 @@ Kiểm tra lại trong psql:
 
 Đơn 41 đã trừ 2 chuột G102 (60 → 58) và 1 cáp (200 → 199). Đơn thứ hai bị ROLLBACK toàn bộ: chuột MX Master (sản phẩm 17) vẫn còn 20 dù câu UPDATE trừ kho của nó đã chạy trước khi phát hiện sản phẩm 3 hết hàng, và không có dòng `orders` nào thừa. Đơn kế tiếp sẽ có id 43 chứ không phải 42: giá trị IDENTITY đã cấp trong transaction bị hủy thì không được trả lại, nên id có "lỗ hổng" là bình thường.
 
-Mấu chốt là `cur.rowcount`: số dòng câu lệnh vừa tác động (trong psql chính là con số ở `UPDATE 1` hay `UPDATE 0`). Câu UPDATE có điều kiện không bao giờ báo lỗi khi hết hàng, nó chỉ sửa 0 dòng. Nếu code không kiểm tra `rowcount`, đơn hàng vẫn được tạo dù kho không bị trừ. Đây là việc "tự kiểm tra `UPDATE 0`" mà [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) đã hẹn. Node.js dùng `result.rowCount` tương tự.
+Mấu chốt là `cur.rowcount`: số dòng câu lệnh vừa tác động (trong psql chính là con số ở `UPDATE 1` hay `UPDATE 0`). Câu UPDATE có điều kiện không bao giờ báo lỗi khi hết hàng, nó chỉ sửa 0 dòng. Nếu code không kiểm tra `rowcount`, đơn hàng vẫn được tạo dù kho không bị trừ. Đây là việc "tự kiểm tra `UPDATE 0`" mà [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) đã hẹn. Node.js dùng `result.rowCount` tương tự.
 
-Điều kiện `stock_quantity >= %s` nằm ngay trong câu UPDATE là có chủ đích. Nếu viết kiểu "SELECT xem tồn kho, rồi if đủ thì UPDATE", hai request đồng thời có thể cùng thấy còn 1 sản phẩm và cùng trừ (lost update, [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)). Một câu UPDATE có điều kiện thì PostgreSQL khóa dòng và kiểm tra lại, không bị lỗi này.
+Điều kiện `stock_quantity >= %s` nằm ngay trong câu UPDATE là có chủ đích. Nếu viết kiểu "SELECT xem tồn kho, rồi if đủ thì UPDATE", hai request đồng thời có thể cùng thấy còn 1 sản phẩm và cùng trừ (lost update, [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)). Một câu UPDATE có điều kiện thì PostgreSQL khóa dòng và kiểm tra lại, không bị lỗi này.
 
 ### Node.js
 
@@ -461,7 +461,7 @@ Quên `client.release()` thì sau vài request pool hết kết nối và ứng 
 
 ### Thử lại khi gặp lỗi tuần tự hóa hoặc deadlock
 
-Ở [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) bạn đã thấy hai lỗi mà PostgreSQL chủ động ném ra để bảo vệ dữ liệu khi nhiều transaction chạy cùng lúc:
+Ở [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) bạn đã thấy hai lỗi mà PostgreSQL chủ động ném ra để bảo vệ dữ liệu khi nhiều transaction chạy cùng lúc:
 
 | SQLSTATE | Tên | Khi nào |
 | --- | --- | --- |
@@ -521,7 +521,7 @@ Lần 1 đọc được 60, nhưng phiên khác đã trừ còn 59 và commit tr
 
 ### Gọi procedure từ code
 
-Nếu nghiệp vụ đã nằm trong procedure, như `place_order` ở [Ngày 17](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc), code chỉ cần `CALL` nó với tham số. Giá trị của tham số `OUT` trả về như một dòng kết quả:
+Nếu nghiệp vụ đã nằm trong procedure, như `place_order` ở [Function và Stored Procedure](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc), code chỉ cần `CALL` nó với tham số. Giá trị của tham số `OUT` trả về như một dòng kết quả:
 
 ```python
 import os
@@ -550,7 +550,7 @@ Kết quả dưới đây chạy trên dữ liệu gốc (chạy lại hai file 
 Lỗi: 23514 Sản phẩm 3 không đủ hàng hoặc đã ngừng bán
 ```
 
-Mã lỗi `23514` chính là `ERRCODE = 'check_violation'` mà procedure tự gắn khi `RAISE EXCEPTION`, nên code bắt đúng lỗi bằng `errors.CheckViolation` thay vì đọc chuỗi thông báo. Node.js tương tự: `const { rows } = await pool.query('CALL place_order($1, $2, $3, NULL)', [16, 16, 2])` trả về `rows[0].o_order_id`. Cần tạo procedure ở [Ngày 17](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) trước khi chạy đoạn này.
+Mã lỗi `23514` chính là `ERRCODE = 'check_violation'` mà procedure tự gắn khi `RAISE EXCEPTION`, nên code bắt đúng lỗi bằng `errors.CheckViolation` thay vì đọc chuỗi thông báo. Node.js tương tự: `const { rows } = await pool.query('CALL place_order($1, $2, $3, NULL)', [16, 16, 2])` trả về `rows[0].o_order_id`. Cần tạo procedure ở [Function và Stored Procedure](/lessons/4c8a55a6-0461-59ca-b17d-59ba7a63d1fc) trước khi chạy đoạn này.
 
 Code ở trên đã ghi dữ liệu vào `shop`. Muốn đưa dữ liệu về như cũ, chạy lại hai file init (mục "Làm lại từ đầu" trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu)).
 
@@ -784,7 +784,7 @@ customers = session.scalars(
 ).all()
 ```
 
-Cách phát hiện: bật log SQL của ORM (SQLAlchemy `echo=True`, Prisma `log: ['query']`) và đếm số câu SQL cho một request. Thấy cùng một câu lặp đi lặp lại chỉ khác tham số là N+1. [Ngày 28](05-sql-query-optimization.md) sẽ bàn thêm về tối ưu truy vấn.
+Cách phát hiện: bật log SQL của ORM (SQLAlchemy `echo=True`, Prisma `log: ['query']`) và đếm số câu SQL cho một request. Thấy cùng một câu lặp đi lặp lại chỉ khác tham số là N+1. [Tối ưu truy vấn](05-sql-query-optimization.md) sẽ bàn thêm về tối ưu truy vấn.
 
 Một việc nữa ORM và các công cụ như Alembic, Prisma Migrate, Flyway hay làm: quản lý migration, tức mỗi thay đổi schema (thêm cột, thêm index) là một file SQL có số phiên bản, lưu trong git và chạy theo thứ tự trên mọi môi trường. Như vậy không ai phải sửa schema bằng tay trên server.
 

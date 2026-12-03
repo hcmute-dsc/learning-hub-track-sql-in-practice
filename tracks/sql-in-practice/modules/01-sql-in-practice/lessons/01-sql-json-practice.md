@@ -1,7 +1,7 @@
 ---
 uid: "fb9f69ca-9e06-5127-853e-0386075566c7"
 slug: "sql-json-practice"
-title: "Ngày 22: Làm việc với JSON và JSONB"
+title: "Làm việc với JSON và JSONB"
 summary: "`->`, `->>`, `@>`, `?`, `jsonb_array_elements`, `jsonb_set`, GIN index; khi nào dùng JSONB, khi nào tách bảng (`products.attributes`)"
 estimatedMinutes: 80
 objectives:
@@ -25,7 +25,7 @@ license: "MIT"
 - Sửa JSONB bằng `jsonb_set`, `||`, `-` mà không làm mất dữ liệu.
 - Tạo index GIN cho cột JSONB, đo hiệu quả bằng `EXPLAIN ANALYZE`, và quyết định một thuộc tính nên nằm trong JSONB hay thành cột riêng.
 
-**Cần biết trước:** [Ngày 2](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (kiểu dữ liệu), [Ngày 9](/lessons/0e099bb5-7564-5554-948b-ae363d597116) (GROUP BY), [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910) (index), [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) (EXPLAIN ANALYZE).
+**Cần biết trước:** [Bảng, kiểu dữ liệu và ràng buộc](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (kiểu dữ liệu), [Nhóm dữ liệu với GROUP BY và HAVING](/lessons/0e099bb5-7564-5554-948b-ae363d597116) (GROUP BY), [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910) (index), [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) (EXPLAIN ANALYZE).
 
 ## Vì sao cần JSON trong database?
 
@@ -111,7 +111,7 @@ Quy tắc dễ nhớ: muốn **hiển thị hoặc so sánh** thì dùng `->>`; 
 
 ### So sánh số: phải ép kiểu
 
-`->>` trả về text, nên muốn so sánh số phải ép kiểu ([Ngày 5](/lessons/de89fcae-5bd8-5bd5-8b30-4fc728d5be74)):
+`->>` trả về text, nên muốn so sánh số phải ép kiểu ([Toán tử, biểu thức và hàm thường dùng](/lessons/de89fcae-5bd8-5bd5-8b30-4fc728d5be74)):
 
 ```sql
 SELECT sku, name,
@@ -434,7 +434,7 @@ ROLLBACK;
 
 ## Tạo JSON từ bảng
 
-Ứng dụng web ([Ngày 23](02-sql-connect-apps.md)) thường cần trả về JSON. PostgreSQL tự dựng được: `jsonb_build_object('khoa', gia_tri, ...)` tạo một object, `jsonb_agg(...)` gom nhiều dòng thành một mảng (là một hàm tổng hợp như `SUM`):
+Ứng dụng web ([Kết nối SQL từ ứng dụng](02-sql-connect-apps.md)) thường cần trả về JSON. PostgreSQL tự dựng được: `jsonb_build_object('khoa', gia_tri, ...)` tạo một object, `jsonb_agg(...)` gom nhiều dòng thành một mảng (là một hàm tổng hợp như `SUM`):
 
 ```sql
 SELECT jsonb_build_object(
@@ -538,7 +538,7 @@ WHERE attributes @> '{"shop_id": 777}';
  Execution Time: 46.813 ms
 ```
 
-Index B-tree ([Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910)) không giúp được `@>`, vì B-tree sắp xếp **cả giá trị JSON** chứ không biết bên trong có khóa nào. **GIN** (Generalized Inverted Index, chỉ mục đảo) thì tách mỗi JSON thành các khóa và giá trị bên trong, rồi ghi lại "khóa/giá trị này xuất hiện ở những dòng nào", giống mục lục cuối sách:
+Index B-tree ([Index](/lessons/5e972586-b489-513f-b017-17ea2a430910)) không giúp được `@>`, vì B-tree sắp xếp **cả giá trị JSON** chứ không biết bên trong có khóa nào. **GIN** (Generalized Inverted Index, chỉ mục đảo) thì tách mỗi JSON thành các khóa và giá trị bên trong, rồi ghi lại "khóa/giá trị này xuất hiện ở những dòng nào", giống mục lục cuối sách:
 
 ```sql
 CREATE INDEX idx_listings_attributes ON listings USING GIN (attributes);
@@ -613,7 +613,7 @@ flowchart TD
 | Dữ liệu thô nhận từ API bên ngoài, lưu lại để tra cứu | Thứ hay lọc bằng khoảng hoặc sắp xếp: `order_date`, `price` |
 | Cài đặt (settings) của người dùng | Danh sách cần đếm, JOIN, constraint chống trùng: màu sắc tồn kho riêng theo từng màu nên là bảng `product_colors` ([bài tập 8](../exercises/sql-json-practice-exercises/statement.md)) |
 
-Đó cũng là lý do thiết kế của DSC Shop: `price`, `stock_quantity`, `category_id`, `is_active` là cột thường có constraint; chỉ thông số kỹ thuật nằm trong `attributes`. Chủ đề này sẽ được bàn kỹ hơn ở [Ngày 26](04-sql-nosql.md) (SQL và NoSQL) và [Ngày 27](/lessons/512c519e-bbb8-5194-a4fa-a48ad1db1338) (thiết kế database).
+Đó cũng là lý do thiết kế của DSC Shop: `price`, `stock_quantity`, `category_id`, `is_active` là cột thường có constraint; chỉ thông số kỹ thuật nằm trong `attributes`. Chủ đề này sẽ được bàn kỹ hơn ở [SQL và NoSQL](04-sql-nosql.md) (SQL và NoSQL) và [Thiết kế cơ sở dữ liệu](/lessons/512c519e-bbb8-5194-a4fa-a48ad1db1338) (thiết kế database).
 
 ## Lỗi thường gặp
 
@@ -636,7 +636,7 @@ Kết quả: 0 dòng, dù có 3 laptop 16 GB. Đúng: `(attributes ->> 'ram_gb')
 SELECT sku, name FROM products WHERE NOT attributes ? 'brand';
 ```
 
-Kết quả: 0 dòng. Ba sản phẩm có `attributes` NULL cho `NULL ? 'brand'` là NULL, `NOT NULL` vẫn là NULL, nên bị loại (logic ba trị ở [Ngày 3](/lessons/b15db38a-ed7f-50ec-9ddf-d434c88184c9)). Muốn tính cả chúng: `WHERE attributes IS NULL OR NOT attributes ? 'brand'`.
+Kết quả: 0 dòng. Ba sản phẩm có `attributes` NULL cho `NULL ? 'brand'` là NULL, `NOT NULL` vẫn là NULL, nên bị loại (logic ba trị ở [SELECT và WHERE, truy vấn và lọc dữ liệu](/lessons/b15db38a-ed7f-50ec-9ddf-d434c88184c9)). Muốn tính cả chúng: `WHERE attributes IS NULL OR NOT attributes ? 'brand'`.
 
 **4. Gộp `||` vào cột NULL.** `NULL || '{"warranty_months": 12}'` ra NULL, nên câu dưới không thêm được gì cho sản phẩm chưa có `attributes`:
 

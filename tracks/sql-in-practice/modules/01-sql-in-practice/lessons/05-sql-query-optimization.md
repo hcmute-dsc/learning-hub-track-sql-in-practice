@@ -1,7 +1,7 @@
 ---
 uid: "3d1620b6-aaf6-5983-a916-0f2d070b6113"
 slug: "sql-query-optimization"
-title: "Ngày 28: Tối ưu truy vấn"
+title: "Tối ưu truy vấn"
 summary: "Sargability, viết lại truy vấn, `EXISTS`/`IN`/`JOIN`, phân trang keyset, tránh `SELECT *`, N+1, đo bằng `EXPLAIN ANALYZE` trên `perf`"
 estimatedMinutes: 110
 objectives:
@@ -17,7 +17,7 @@ authors:
 license: "MIT"
 ---
 
-> **Tóm tắt:** [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910) học tạo index, [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) học đọc plan. Bài này ghép hai kỹ năng đó để sửa truy vấn chậm: viết điều kiện sao cho index dùng được (sargable), viết lại subquery, chọn giữa `EXISTS`, `IN` và `JOIN`, chỉ lấy cột cần, phân trang keyset, tránh N+1. Các kết luận về tốc độ đều được đo bằng `EXPLAIN ANALYZE` trên schema `perf`.
+> **Tóm tắt:** [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910) học tạo index, [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) học đọc plan. Bài này ghép hai kỹ năng đó để sửa truy vấn chậm: viết điều kiện sao cho index dùng được (sargable), viết lại subquery, chọn giữa `EXISTS`, `IN` và `JOIN`, chỉ lấy cột cần, phân trang keyset, tránh N+1. Các kết luận về tốc độ đều được đo bằng `EXPLAIN ANALYZE` trên schema `perf`.
 
 **Sau bài này bạn có thể:**
 
@@ -27,25 +27,25 @@ license: "MIT"
 - Dùng covering index (`INCLUDE`) để có Index Only Scan, và phân trang keyset thay cho `OFFSET` lớn.
 - Nhận ra vấn đề N+1 và quyết định khi nào dùng materialized view cho báo cáo lặp lại.
 
-**Cần biết trước:** [Ngày 11](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0) (subquery, EXISTS, bẫy NOT IN), [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910), [Ngày 19](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d) (materialized view), [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [Ngày 23](02-sql-connect-apps.md).
+**Cần biết trước:** [Truy vấn con (subquery) và CTE](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0) (subquery, EXISTS, bẫy NOT IN), [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910), [View và materialized view](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d) (materialized view), [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), [Kết nối SQL từ ứng dụng](02-sql-connect-apps.md).
 
 ## Quy trình: đo, tìm nguyên nhân, sửa, đo lại
 
-Tối ưu không phải là thuộc lòng mẹo. Mỗi lần làm đều theo một vòng (mở rộng sơ đồ chẩn đoán ở [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), thêm nhánh viết lại điều kiện và giảm việc):
+Tối ưu không phải là thuộc lòng mẹo. Mỗi lần làm đều theo một vòng (mở rộng sơ đồ chẩn đoán ở [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f), thêm nhánh viết lại điều kiện và giảm việc):
 
 ```mermaid
 flowchart TD
     A["Đo: EXPLAIN (ANALYZE, BUFFERS)"] --> B{"Nút tốn nhất đọc nhiều dòng rồi bỏ đi?"}
     B -->|"Có"| C{"Điều kiện bọc hàm hoặc phép tính quanh cột?"}
     C -->|"Có"| D["Viết lại cho sargable"]
-    C -->|"Không"| E["Thêm index phù hợp (Ngày 15)"]
+    C -->|"Không"| E["Thêm index phù hợp (bài “Index”)"]
     B -->|"Không"| F["Giảm việc: bớt cột, keyset, tổng hợp sẵn"]
     D --> G["Đo lại và so sánh"]
     E --> G
     F --> G
 ```
 
-Quy ước giống [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910) và [20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f): ví dụ chạy trên schema `perf` (xem [setup/README.md](../../../setup/README.md)), bắt đầu từ trạng thái chỉ có index của khóa chính; ví dụ nào tạo index thì tự `DROP INDEX` ở cuối; tắt chạy song song để plan gọn:
+Quy ước giống [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910) và [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f): ví dụ chạy trên schema `perf` (xem [setup/README.md](../../../setup/README.md)), bắt đầu từ trạng thái chỉ có index của khóa chính; ví dụ nào tạo index thì tự `DROP INDEX` ở cuối; tắt chạy song song để plan gọn:
 
 ```sql
 SET max_parallel_workers_per_gather = 0;
@@ -256,7 +256,7 @@ SELECT customer_id, email FROM perf.customers WHERE email LIKE 'user4242%' ORDER
 | `EXTRACT(YEAR FROM order_date) = 2025` | `order_date >= '2025-01-01' AND order_date < '2026-01-01'` |
 | `order_date::date = '2026-09-15'` | `order_date >= '2026-09-15' AND order_date < '2026-09-16'` |
 | `total_amount * 1.1 > 33000000` | `total_amount > 33000000 / 1.1` |
-| `lower(email) = 'x@y.com'` | Lưu email đã chuẩn hóa chữ thường, hoặc expression index `lower(email)` ([Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910)) |
+| `lower(email) = 'x@y.com'` | Lưu email đã chuẩn hóa chữ thường, hoặc expression index `lower(email)` ([Index](/lessons/5e972586-b489-513f-b017-17ea2a430910)) |
 | `email LIKE '%abc'` | Không viết lại được bằng B-tree; xem lại yêu cầu tìm kiếm |
 
 ## Viết lại truy vấn
@@ -287,7 +287,7 @@ Cả hai cho:
          ->  Seq Scan on customers c  (cost=0.00..10.70 rows=70 width=222)
 ```
 
-(`rows=200`, `rows=70` khác xa 40 và 18 dòng thật vì các bảng `shop` chưa được `ANALYZE`, xem [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f).)
+(`rows=200`, `rows=70` khác xa 40 và 18 dòng thật vì các bảng `shop` chưa được `ANALYZE`, xem [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f).)
 
 Tích Descartes chỉ xảy ra khi **quên điều kiện nối**:
 
@@ -305,7 +305,7 @@ SELECT COUNT(*) FROM customers c, orders o WHERE c.customer_id = o.customer_id; 
 
 ### Subquery tương quan trong SELECT
 
-Tính tổng chi tiêu của mỗi khách ở Huế bằng subquery tương quan (chạy lại một lần cho mỗi dòng khách, [Ngày 11](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)). Khi `perf.orders.customer_id` **chưa có index**, chỉ cần xem plan dự kiến:
+Tính tổng chi tiêu của mỗi khách ở Huế bằng subquery tương quan (chạy lại một lần cho mỗi dòng khách, [Truy vấn con (subquery) và CTE](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)). Khi `perf.orders.customer_id` **chưa có index**, chỉ cần xem plan dự kiến:
 
 ```sql
 EXPLAIN
@@ -543,7 +543,7 @@ RESET statement_timeout;
 ERROR:  canceling statement due to statement timeout
 ```
 
-PostgreSQL không đổi được `NOT IN` thành Anti Join vì ngữ nghĩa của nó khác khi có `NULL`: nếu subquery trả về dù chỉ một `NULL`, `NOT IN` cho kết quả rỗng (bẫy đã học ở [Ngày 11](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)). Planner phải tôn trọng ngữ nghĩa đó, nên chỉ còn cách chạy subplan. (Khi danh sách đủ nhỏ để vừa `work_mem`, PostgreSQL dùng một bảng băm, gọi là "hashed SubPlan", và nhanh hơn nhiều; ở đây 1 triệu giá trị không vừa 4MB mặc định.) Vậy cả về đúng đắn lẫn tốc độ: **dùng `NOT EXISTS` thay cho `NOT IN (subquery)`**.
+PostgreSQL không đổi được `NOT IN` thành Anti Join vì ngữ nghĩa của nó khác khi có `NULL`: nếu subquery trả về dù chỉ một `NULL`, `NOT IN` cho kết quả rỗng (bẫy đã học ở [Truy vấn con (subquery) và CTE](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)). Planner phải tôn trọng ngữ nghĩa đó, nên chỉ còn cách chạy subplan. (Khi danh sách đủ nhỏ để vừa `work_mem`, PostgreSQL dùng một bảng băm, gọi là "hashed SubPlan", và nhanh hơn nhiều; ở đây 1 triệu giá trị không vừa 4MB mặc định.) Vậy cả về đúng đắn lẫn tốc độ: **dùng `NOT EXISTS` thay cho `NOT IN (subquery)`**.
 
 ## Chỉ lấy cột cần: covering index
 
@@ -621,7 +621,7 @@ DROP INDEX perf.idx_orders_date_incl;
  Execution Time: 12.732 ms
 ```
 
-Lại phải đọc 7.652 trang bảng, vì `status` và `customer_id` không có trong index. (Thời gian lần này thấp hơn lần đầu vì các trang đã nằm sẵn trong bộ nhớ: `hit=7738`, không còn `read`. Đây là lý do [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) khuyên nhìn `Buffers` chứ không chỉ nhìn thời gian.)
+Lại phải đọc 7.652 trang bảng, vì `status` và `customer_id` không có trong index. (Thời gian lần này thấp hơn lần đầu vì các trang đã nằm sẵn trong bộ nhớ: `hit=7738`, không còn `read`. Đây là lý do [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) khuyên nhìn `Buffers` chứ không chỉ nhìn thời gian.)
 
 Index Only Scan còn phụ thuộc `VACUUM`: `Heap Fetches` là số lần vẫn phải mở bảng vì trang chưa được đánh dấu "mọi dòng đều nhìn thấy được". Bảng vừa bị sửa nhiều thì con số này tăng; autovacuum sẽ dọn dần, hoặc bạn chạy `VACUUM perf.orders;`.
 
@@ -629,7 +629,7 @@ Index Only Scan còn phụ thuộc `VACUUM`: `Heap Fetches` là số lần vẫn
 
 ## Phân trang keyset thay cho OFFSET
 
-[Ngày 4](/lessons/e6b0c5cb-4ad5-5d35-b580-b089b579b24b) đã nhắc: `OFFSET n` vẫn phải đọc rồi bỏ đi `n` dòng. Phân trang đơn hàng theo thời gian, có index `(order_date, order_id)` (thêm `order_id` để thứ tự là duy nhất khi hai đơn trùng giờ):
+[ORDER BY và LIMIT, sắp xếp và phân trang](/lessons/e6b0c5cb-4ad5-5d35-b580-b089b579b24b) đã nhắc: `OFFSET n` vẫn phải đọc rồi bỏ đi `n` dòng. Phân trang đơn hàng theo thời gian, có index `(order_date, order_id)` (thêm `order_id` để thứ tự là duy nhất khi hai đơn trùng giờ):
 
 ```sql
 CREATE INDEX idx_orders_date_id ON perf.orders (order_date, order_id);
@@ -727,7 +727,7 @@ DROP INDEX perf.idx_orders_date_id;
 
 ## Vấn đề N+1
 
-N+1 không nằm trong một câu SQL nào, mà nằm ở **cách ứng dụng gọi SQL**. Ví dụ trang "đơn hàng mới nhất" viết bằng Python (psycopg, [Ngày 23](02-sql-connect-apps.md)):
+N+1 không nằm trong một câu SQL nào, mà nằm ở **cách ứng dụng gọi SQL**. Ví dụ trang "đơn hàng mới nhất" viết bằng Python (psycopg, [Kết nối SQL từ ứng dụng](02-sql-connect-apps.md)):
 
 ```python
 # Sai: 1 truy vấn lấy đơn + N truy vấn lấy tên khách
@@ -765,10 +765,10 @@ Với ORM, dùng tính năng tải kèm (eager loading, ví dụ `joinedload`/`s
 
 ## Báo cáo lặp lại: tổng hợp sẵn
 
-Có những truy vấn đã tối ưu hết mức mà vẫn phải đọc phần lớn bảng, ví dụ doanh thu từng tháng của mọi đơn đã giao. Nếu báo cáo được mở hàng trăm lần mỗi ngày còn dữ liệu cũ không đổi, hãy **tính sẵn** bằng materialized view ([Ngày 19](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)) và làm mới định kỳ. [Bài tập 6](../exercises/sql-query-optimization-exercises/statement.md) đo cụ thể. Hai điều cần nhớ:
+Có những truy vấn đã tối ưu hết mức mà vẫn phải đọc phần lớn bảng, ví dụ doanh thu từng tháng của mọi đơn đã giao. Nếu báo cáo được mở hàng trăm lần mỗi ngày còn dữ liệu cũ không đổi, hãy **tính sẵn** bằng materialized view ([View và materialized view](/lessons/95cfcf3a-d50e-5110-9e23-8439de6da65d)) và làm mới định kỳ. [Bài tập 6](../exercises/sql-query-optimization-exercises/statement.md) đo cụ thể. Hai điều cần nhớ:
 
 - Materialized view **không tự cập nhật**. Phải chạy `REFRESH MATERIALIZED VIEW ...` (theo lịch, hoặc sau mỗi lần nạp dữ liệu). Giữa hai lần làm mới, báo cáo trả số liệu cũ.
-- Khi bảng lớn tới mức chính việc quét cũng quá tốn, cách tổ chức dữ liệu như partition (chia bảng theo tháng, chỉ đọc phần cần) là chủ đề của [Ngày 25](03-big-data.md).
+- Khi bảng lớn tới mức chính việc quét cũng quá tốn, cách tổ chức dữ liệu như partition (chia bảng theo tháng, chỉ đọc phần cần) là chủ đề của [SQL và dữ liệu lớn](03-big-data.md).
 
 > **Ghi chú dialect:** MySQL không có materialized view; thường thay bằng một bảng tổng hợp được cập nhật bằng job định kỳ hoặc trigger. SQL Server có *indexed view*, được cập nhật tự động khi bảng gốc đổi nhưng có nhiều giới hạn về cú pháp.
 
@@ -786,7 +786,7 @@ Có những truy vấn đã tối ưu hết mức mà vẫn phải đọc phần
 
 **6. `OFFSET` lớn cho trang sâu.** Dùng keyset khi giao diện cho phép.
 
-**7. Sửa nhiều thứ cùng lúc.** Tạo ba index và viết lại câu cùng một lượt thì không biết thay đổi nào có tác dụng, và giữ lại cả những index vô dụng (mỗi index làm chậm ghi, [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910)). Sửa từng thứ, đo sau mỗi thay đổi, xóa index không giúp gì.
+**7. Sửa nhiều thứ cùng lúc.** Tạo ba index và viết lại câu cùng một lượt thì không biết thay đổi nào có tác dụng, và giữ lại cả những index vô dụng (mỗi index làm chậm ghi, [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910)). Sửa từng thứ, đo sau mỗi thay đổi, xóa index không giúp gì.
 
 > **Ghi chú dialect:** Các nguyên tắc trong bài (sargability, tránh `NOT IN`, keyset, N+1) đúng với mọi hệ quản trị, nhưng cách xem plan khác nhau: MySQL dùng `EXPLAIN` / `EXPLAIN ANALYZE` (từ 8.0.18), SQL Server dùng Actual Execution Plan hoặc `SET STATISTICS IO, TIME ON`. Kết quả "IN và EXISTS cùng plan" là của PostgreSQL; hệ quản trị khác có thể xử lý khác, nên vẫn phải đo.
 

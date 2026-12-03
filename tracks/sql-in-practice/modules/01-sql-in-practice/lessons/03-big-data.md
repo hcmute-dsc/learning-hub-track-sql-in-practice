@@ -1,7 +1,7 @@
 ---
 uid: "83a55adc-9121-56fb-8db2-be6597070c95"
 slug: "big-data"
-title: "Ngày 25: SQL và dữ liệu lớn"
+title: "SQL và dữ liệu lớn"
 summary: "Partition `RANGE`/`LIST`/`HASH`, partition pruning; replication, sharding, kho dữ liệu dạng cột ở mức tổng quan"
 estimatedMinutes: 90
 objectives:
@@ -23,7 +23,7 @@ license: "MIT"
 - Xóa hoặc lưu trữ dữ liệu cũ bằng `DETACH PARTITION` thay cho `DELETE` hàng trăm nghìn dòng.
 - Giải thích replication, sharding, kho dữ liệu cột giải quyết vấn đề gì và đổi lại điều gì.
 
-**Cần biết trước:** [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910) (index), [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (transaction), [Ngày 20](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) (đọc EXPLAIN).
+**Cần biết trước:** [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910) (index), [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (transaction), [Đọc kế hoạch thực thi với EXPLAIN](/lessons/bbcd36c9-a5cb-59d9-b3fb-91978307dd3f) (đọc EXPLAIN).
 
 > Bài này dùng schema `perf`. Nếu chưa có, chạy `setup/perf_seed.sql` theo hướng dẫn ở [setup/README.md](../../../setup/README.md#dữ-liệu-lớn-cho-các-bài-hiệu-năng). Số đo thời gian trong bài là số đo thật trên máy tác giả, máy bạn sẽ ra số khác; hãy so sánh tương đối giữa các cách làm.
 
@@ -201,7 +201,7 @@ WHERE total_amount > 29000000;
 
 Nút `Append` ghép kết quả của cả 5 partition: không cắt tỉa được gì, vì PostgreSQL không biết partition nào có đơn trên 29 triệu.
 
-Bẫy hay gặp nhất là bọc cột partition key trong một hàm, giống bẫy sargability của index ở [Ngày 15](/lessons/5e972586-b489-513f-b017-17ea2a430910):
+Bẫy hay gặp nhất là bọc cột partition key trong một hàm, giống bẫy sargability của index ở [Index](/lessons/5e972586-b489-513f-b017-17ea2a430910):
 
 ```sql
 EXPLAIN (COSTS OFF)
@@ -489,7 +489,7 @@ ALTER TABLE
 Time: 3.244 ms
 ```
 
-Qua nhiều lần chạy trên máy tác giả, `DELETE` mất từ 210 tới 740 ms, còn `DETACH` thường chỉ 3 tới 33 ms (có lần lên 282 ms khi phải chờ khóa). Quan trọng hơn thời gian: `DELETE` để lại 264.867 dòng chết cho `VACUUM` dọn, `DETACH` thì không, và khoảng cách càng lớn khi bảng càng lớn. Sau khi tách, `perf.orders_2023` trở thành một bảng độc lập: bạn có thể sao lưu nó ([Ngày 30](06-database-security.md) học `pg_dump`) rồi `DROP TABLE`, hoặc gắn lại khi cần:
+Qua nhiều lần chạy trên máy tác giả, `DELETE` mất từ 210 tới 740 ms, còn `DETACH` thường chỉ 3 tới 33 ms (có lần lên 282 ms khi phải chờ khóa). Quan trọng hơn thời gian: `DELETE` để lại 264.867 dòng chết cho `VACUUM` dọn, `DETACH` thì không, và khoảng cách càng lớn khi bảng càng lớn. Sau khi tách, `perf.orders_2023` trở thành một bảng độc lập: bạn có thể sao lưu nó ([Bảo mật cơ sở dữ liệu](06-database-security.md) học `pg_dump`) rồi `DROP TABLE`, hoặc gắn lại khi cần:
 
 ```sql
 SELECT count(*) FROM perf.orders_by_year;   -- 735133: không còn đơn 2023
