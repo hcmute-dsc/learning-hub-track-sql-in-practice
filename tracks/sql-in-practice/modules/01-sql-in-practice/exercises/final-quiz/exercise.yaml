@@ -117,7 +117,7 @@ spec:
         - "3"
         - "4"
       answer: 2
-      explanation: "`RANK` cho 1, 2, 2, 4: đồng hạng rồi nhảy số. `DENSE_RANK` cho 1, 2, 2, 3 (bài “Window function và truy vấn đệ quy”)."
+      explanation: "`RANK` cho 1, 2, 2, 4: đồng hạng rồi nhảy số. `DENSE_RANK` cho 1, 2, 2, 3 (bài “Window function”)."
     - id: "default-frame"
       type: "single"
       prompt: "`SUM(x) OVER (ORDER BY ngay)` không ghi khung thì dùng khung mặc định nào?"
@@ -127,7 +127,7 @@ spec:
         - "`ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`"
         - "Cả partition"
       answer: 1
-      explanation: "Có `ORDER BY` mà không ghi khung thì mặc định là `RANGE ... CURRENT ROW`: các dòng trùng `ngay` được cộng cùng lúc. Muốn lũy kế từng dòng, ghi rõ `ROWS` (bài “Window function và truy vấn đệ quy”)."
+      explanation: "Có `ORDER BY` mà không ghi khung thì mặc định là `RANGE ... CURRENT ROW`: các dòng trùng `ngay` được cộng cùng lúc. Muốn lũy kế từng dòng, ghi rõ `ROWS` (bài “Window function”)."
     - id: "recursive-stop"
       type: "single"
       prompt: "CTE đệ quy (`WITH RECURSIVE`) dừng khi nào?"
@@ -137,7 +137,7 @@ spec:
         - "Khi phần đệ quy gặp giá trị NULL"
         - "Khi phần neo trả về 0 dòng ở vòng sau"
       answer: 0
-      explanation: "Mỗi vòng chỉ JOIN với các dòng vòng trước vừa sinh ra; vòng nào không sinh dòng mới thì dừng. Dữ liệu có vòng lặp thì phải chặn bằng mảng đường đi hoặc `CYCLE` (bài “Window function và truy vấn đệ quy”)."
+      explanation: "Mỗi vòng chỉ JOIN với các dòng vòng trước vừa sinh ra; vòng nào không sinh dòng mới thì dừng. Dữ liệu có vòng lặp thì phải chặn bằng mảng đường đi hoặc `CYCLE` (bài “CTE đệ quy”)."
     - id: "sql-injection"
       type: "single"
       prompt: "Cách nào chặn SQL injection tận gốc khi đưa input người dùng vào câu truy vấn?"
