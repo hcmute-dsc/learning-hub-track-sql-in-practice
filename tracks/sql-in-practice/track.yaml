@@ -1,0 +1,30 @@
+# Track (lộ trình). Đặc tả đầy đủ: CONTENT-SPECIFICATION §3.1
+# https://github.com/hcmute-dsc/learning-hub-docs/blob/main/docs/product/CONTENT-SPECIFICATION.md
+
+# Khóa của track trong database. KHÔNG BAO GIỜ đổi (đổi là mất tiến độ học).
+uid: 01a23ac7-3c50-7c7a-8e29-43e62e2379e9
+slug: sql-in-practice
+title: "SQL trong thực tế"
+summary: "Dùng SQL như khi đi làm: JSON trong PostgreSQL, kết nối từ ứng dụng, dữ liệu lớn, SQL và NoSQL, tối ưu truy vấn, bảo mật và chống SQL injection, rồi một dự án cuối trên DSC Shop. Cần học xong track SQL: database objects trước."
+language: vi
+level: advanced
+estimatedHours: 25
+tags: [sql, postgresql, database]
+outcomes:
+  - "Lưu và truy vấn JSON/JSONB, gọi SQL an toàn từ ứng dụng bằng tham số hóa"
+  - "Chọn giữa SQL và NoSQL, xử lý bảng lớn bằng partition"
+  - "Tối ưu truy vấn và bảo vệ database: phân quyền, chống SQL injection"
+  - "Làm một dự án database hoàn chỉnh, nộp bằng repo GitHub và sửa theo nhận xét của mentor"
+maintainers: [github:TienNHM]
+license: MIT
+# Thứ tự trên trang danh sách track (nhỏ đứng trước). Ngay sau sql-30-days (10).
+position: 13
+# Tách từ track sql-30-days (learning-hub-content#58); nội dung gốc từ hcmute-dsc/sql-challenge.
+source: { repo: hcmute-dsc/learning-hub-track-sql-30-days, commit: 0fbf73dea19dcdfd58994df63742620d3b394322 }
+# Cùng bộ file cài đặt với sql-30-days: Docker Compose và dữ liệu DSC Shop.
+downloads:
+  - slug: setup
+    title: "Bộ file cài đặt: Docker Compose và dữ liệu DSC Shop"
+    paths: [docker-compose.yml, setup/]
+modules:
+  - 01-sql-in-practice
