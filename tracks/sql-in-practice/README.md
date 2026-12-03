@@ -10,7 +10,7 @@ Cần Docker. Trong thư mục này chạy `docker compose up -d`, xem [setup/RE
 
 ## Mục lục
 
-### Chặng 4: SQL trong thực tế
+### Chương 1: SQL trong thực tế
 
 - [Làm việc với JSON và JSONB](modules/01-sql-in-practice/lessons/01-sql-json-practice.md)
 - [Kết nối SQL từ ứng dụng](modules/01-sql-in-practice/lessons/02-sql-connect-apps.md)

@@ -1,6 +1,6 @@
 uid: "64302c3e-2d14-5273-97f9-ccdf1a4b21e3"
 slug: "sql-in-practice"
-title: "Chặng 4: SQL trong thực tế"
+title: "SQL trong thực tế"
 lessons:
   - 01-sql-json-practice
   - 02-sql-connect-apps
