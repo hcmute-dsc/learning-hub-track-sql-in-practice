@@ -1,0 +1,21 @@
+uid: "64302c3e-2d14-5273-97f9-ccdf1a4b21e3"
+slug: "sql-in-practice"
+title: "Chặng 4: SQL trong thực tế"
+lessons:
+  - 01-sql-json-practice
+  - 02-sql-connect-apps
+  - 03-big-data
+  - 04-sql-nosql
+  - 05-sql-query-optimization
+  - 06-database-security
+  - 07-summary
+exercises:
+  - sql-json-practice-exercises
+  - sql-connect-apps-exercises
+  - big-data-exercises
+  - sql-nosql-exercises
+  - sql-query-optimization-exercises
+  - database-security-exercises
+  - final-review-questions
+  - final-quiz
+  - final-project
