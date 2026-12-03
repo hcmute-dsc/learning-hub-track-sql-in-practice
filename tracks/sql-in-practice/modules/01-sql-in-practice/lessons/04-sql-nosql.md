@@ -1,7 +1,7 @@
 ---
 uid: "9f948b19-3359-5ce1-87a2-90be2bf09e9b"
 slug: "sql-nosql"
-title: "Ngày 26: SQL và NoSQL"
+title: "SQL và NoSQL"
 summary: "So sánh mô hình dữ liệu, khi nào chọn gì (bài đọc)"
 estimatedMinutes: 30
 objectives:
@@ -28,7 +28,7 @@ license: "MIT"
 - Chuyển một quan hệ 1-n (khách hàng, đơn hàng) giữa hai cách mô hình hóa: bảng + JOIN và document lồng nhau (embed) hoặc tham chiếu (reference).
 - Chọn được giữa PostgreSQL, PostgreSQL + JSONB, hoặc một hệ NoSQL cho một yêu cầu cụ thể và nêu lý do.
 
-**Cần biết trước:** [Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (ACID), [Ngày 22](01-sql-json-practice.md) (JSONB), [Ngày 25](03-big-data.md) (replication, sharding).
+**Cần biết trước:** [Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4) (ACID), [Làm việc với JSON và JSONB](01-sql-json-practice.md) (JSONB), [SQL và dữ liệu lớn](03-big-data.md) (replication, sharding).
 
 ## 1. NoSQL là gì?
 
@@ -41,7 +41,7 @@ NoSQL thường được hiểu là "Not only SQL": các database không tổ ch
 | Wide-column | Dòng được nhóm theo partition key, mỗi partition chứa rất nhiều dòng sắp theo một khóa | Apache Cassandra, ScyllaDB, HBase | Ghi cực nhiều theo thời gian: log, dữ liệu cảm biến IoT, tin nhắn |
 | Graph | Đỉnh và cạnh có thuộc tính | Neo4j, Amazon Neptune | Quan hệ nhiều tầng: mạng bạn bè, gợi ý, phát hiện gian lận |
 
-Nhiều hệ ngày nay thuộc nhiều loại cùng lúc (DynamoDB vừa key-value vừa document). Ngược lại, PostgreSQL với kiểu `JSONB` ([Ngày 22](01-sql-json-practice.md)) cũng làm được phần lớn việc của một document store.
+Nhiều hệ ngày nay thuộc nhiều loại cùng lúc (DynamoDB vừa key-value vừa document). Ngược lại, PostgreSQL với kiểu `JSONB` ([Làm việc với JSON và JSONB](01-sql-json-practice.md)) cũng làm được phần lớn việc của một document store.
 
 ## 2. So sánh SQL và NoSQL
 
@@ -62,11 +62,11 @@ Mỗi hệ NoSQL có ngôn ngữ truy vấn riêng; Cassandra có CQL trông gi�
 Hai điểm hay bị nói sai:
 
 - "NoSQL không có transaction": sai với MongoDB 4.0 trở đi, và với nhiều hệ khác. Đúng hơn là: mức hỗ trợ transaction tùy từng hệ, và nhiều hệ khuyến khích thiết kế để mỗi thao tác chỉ chạm một bản ghi.
-- "SQL không mở rộng ngang được": SQL mở rộng ngang khó hơn, nhưng làm được (replica, sharding ở [Ngày 25](03-big-data.md)). Có cả một nhóm hệ gọi là NewSQL (CockroachDB, Google Spanner, TiDB, YugabyteDB) giữ SQL và transaction ACID nhưng tự chia dữ liệu ra nhiều máy.
+- "SQL không mở rộng ngang được": SQL mở rộng ngang khó hơn, nhưng làm được (replica, sharding ở [SQL và dữ liệu lớn](03-big-data.md)). Có cả một nhóm hệ gọi là NewSQL (CockroachDB, Google Spanner, TiDB, YugabyteDB) giữ SQL và transaction ACID nhưng tự chia dữ liệu ra nhiều máy.
 
 ## 3. ACID và CAP là hai chuyện khác nhau
 
-**ACID** ([Ngày 16](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)) là tính chất của **transaction**: Atomicity, Consistency, Isolation, Durability. Chữ C ở đây nghĩa là transaction đưa dữ liệu từ trạng thái hợp lệ sang trạng thái hợp lệ (không vi phạm constraint).
+**ACID** ([Transaction và ACID](/lessons/84a63e85-799f-5df7-8158-499d77fbdcb4)) là tính chất của **transaction**: Atomicity, Consistency, Isolation, Durability. Chữ C ở đây nghĩa là transaction đưa dữ liệu từ trạng thái hợp lệ sang trạng thái hợp lệ (không vi phạm constraint).
 
 **CAP** là định lý về **hệ phân tán** (dữ liệu nằm trên nhiều máy nối qua mạng). Ba tính chất:
 
@@ -74,7 +74,7 @@ Hai điểm hay bị nói sai:
 - **A**vailability: mọi yêu cầu tới máy còn sống đều được trả lời.
 - **P**artition tolerance: hệ vẫn chạy khi mạng giữa các máy bị đứt.
 
-Mạng đứt là chuyện chắc chắn sẽ xảy ra, nên khi nó xảy ra, hệ phải chọn: **từ chối phục vụ để giữ nhất quán (CP)** hay **vẫn phục vụ nhưng có thể trả dữ liệu cũ (AP)**. CAP áp dụng cho mọi hệ phân tán, kể cả PostgreSQL có replica ([Ngày 25](03-big-data.md): đọc từ replica có thể thấy dữ liệu cũ). Chữ C của CAP cũng khác chữ C của ACID.
+Mạng đứt là chuyện chắc chắn sẽ xảy ra, nên khi nó xảy ra, hệ phải chọn: **từ chối phục vụ để giữ nhất quán (CP)** hay **vẫn phục vụ nhưng có thể trả dữ liệu cũ (AP)**. CAP áp dụng cho mọi hệ phân tán, kể cả PostgreSQL có replica ([SQL và dữ liệu lớn](03-big-data.md): đọc từ replica có thể thấy dữ liệu cũ). Chữ C của CAP cũng khác chữ C của ACID.
 
 Nhiều hệ AP mô tả mình bằng **BASE** (Basically Available, Soft state, Eventually consistent): luôn phục vụ, dữ liệu giữa các máy có thể lệch tạm thời và sẽ khớp lại sau (nhất quán cuối cùng, eventual consistency). Nhiều hệ cho chỉnh mức nhất quán theo từng truy vấn (Cassandra, MongoDB đều có), nên CAP là một lựa chọn cấu hình hơn là một nhãn cố định của sản phẩm.
 
@@ -82,7 +82,7 @@ Nhiều hệ AP mô tả mình bằng **BASE** (Basically Available, Soft state,
 
 Đơn 12 của DSC Shop trong PostgreSQL nằm rải ở bốn bảng: `orders`, `customers`, `order_items`, `products`. Muốn xem trọn đơn phải JOIN. Trong MongoDB, cách thường gặp là lưu cả đơn thành **một document**, lồng (embed) thông tin khách và danh sách sản phẩm vào trong.
 
-PostgreSQL có thể dựng đúng document đó từ các bảng. `jsonb_build_object` tạo một đối tượng JSON từ các cặp khóa, giá trị; `jsonb_agg` là hàm tổng hợp như `SUM` ([Ngày 8](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e)), nhưng gom nhiều dòng thành một mảng JSON:
+PostgreSQL có thể dựng đúng document đó từ các bảng. `jsonb_build_object` tạo một đối tượng JSON từ các cặp khóa, giá trị; `jsonb_agg` là hàm tổng hợp như `SUM` ([Hàm tổng hợp (COUNT, SUM, AVG, MIN, MAX)](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e)), nhưng gom nhiều dòng thành một mảng JSON:
 
 ```sql
 SELECT jsonb_pretty(
@@ -152,7 +152,7 @@ db.orders.find({ "items.sku": "LAP-002" }, { order_id: 1, status: 1 });
 
 | Dữ liệu được lồng | Hệ quả |
 | --- | --- |
-| `customer.full_name`, `city` | Lặp lại trong mọi đơn của khách. Khách đổi tên hay chuyển nhà thì phải sửa nhiều document, sót một cái là dữ liệu mâu thuẫn. Đây đúng là dị thường cập nhật mà chuẩn hóa ([Ngày 27](/lessons/512c519e-bbb8-5194-a4fa-a48ad1db1338)) loại bỏ |
+| `customer.full_name`, `city` | Lặp lại trong mọi đơn của khách. Khách đổi tên hay chuyển nhà thì phải sửa nhiều document, sót một cái là dữ liệu mâu thuẫn. Đây đúng là dị thường cập nhật mà chuẩn hóa ([Thiết kế cơ sở dữ liệu](/lessons/512c519e-bbb8-5194-a4fa-a48ad1db1338)) loại bỏ |
 | `items[].name`, `unit_price` | Đây lại là điều **nên** làm: tên và giá tại lúc mua là sự thật lịch sử của đơn. PostgreSQL cũng lưu `unit_price` trong `order_items` vì lý do này |
 | Muốn hỏi "tổng doanh thu theo danh mục" | Danh mục không nằm trong document đơn; phải `$lookup` sang collection sản phẩm, hoặc chép thêm danh mục vào mỗi item |
 
