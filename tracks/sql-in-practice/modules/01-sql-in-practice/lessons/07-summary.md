@@ -2,7 +2,7 @@
 uid: "f70320cf-d8a8-59e3-8da4-659330df2c79"
 slug: "summary"
 title: "Tổng kết và dự án cuối khóa"
-summary: "Đề dự án có rubric: ERD, schema 3NF có ràng buộc, seed, 15-20 truy vấn báo cáo, transaction, view, function/trigger, `EXPLAIN` trước/sau index, API nhỏ dùng truy vấn tham số hóa, backup; lộ trình học tiếp"
+summary: "Đề dự án có rubric: ERD, schema 3NF có ràng buộc, seed, 8-10 truy vấn báo cáo, transaction, view, function/trigger, `EXPLAIN` trước/sau index, API nhỏ dùng truy vấn tham số hóa, backup; lộ trình học tiếp"
 estimatedMinutes: 15
 objectives:
   - "Tự kiểm tra mình đã nắm từng track chưa bằng 10 câu ôn tập có đáp án."
@@ -79,7 +79,7 @@ Luyện tập đều đặn quan trọng hơn học thêm chủ đề mới. Cá
 
 - Bộ SQL gồm bốn track: SQL cơ bản, SQL trung cấp, SQL: database objects và SQL trong thực tế.
 - Mười câu ôn tập phủ các kỹ năng chính; câu nào chưa làm được, quay lại đúng ngày ghi trong câu hỏi.
-- [Dự án cuối khóa](../exercises/final-project/statement.md) yêu cầu một database thiết kế từ đầu: ERD và 3NF, schema có ràng buộc, seed, 15-20 truy vấn báo cáo, transaction, view, function/trigger, đo EXPLAIN trước/sau index, API tham số hóa, role quyền tối thiểu và sao lưu có khôi phục thử.
+- [Dự án cuối khóa](../exercises/final-project/statement.md) yêu cầu một database thiết kế từ đầu: ERD và 3NF, schema có ràng buộc, seed, 8-10 truy vấn báo cáo, transaction, view, function/trigger, đo EXPLAIN trước/sau index, API tham số hóa, role quyền tối thiểu và sao lưu có khôi phục thử.
 - Rubric 100 điểm với ba mức cho mỗi tiêu chí, điều kiện bắt buộc về script chạy được, và quy tắc hạ mức với lỗi bảo mật nghiêm trọng.
 - Hướng học tiếp chọn theo vai trò: backend, phân tích dữ liệu, data engineering, quản trị database.
 
