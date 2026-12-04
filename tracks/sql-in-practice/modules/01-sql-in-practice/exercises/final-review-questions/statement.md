@@ -137,7 +137,7 @@ DROP FUNCTION so_don_cua_khach(INT);
 ```
 </details>
 
-**Câu 5 ([Window function và truy vấn đệ quy](/lessons/50e4b038-854f-5f1b-a81e-c5bc4637b19f)).** Xếp hạng khách hàng theo tổng chi tiêu, in 5 khách đứng đầu.
+**Câu 5 ([Window function](/lessons/50e4b038-854f-5f1b-a81e-c5bc4637b19f)).** Xếp hạng khách hàng theo tổng chi tiêu, in 5 khách đứng đầu.
 
 <details>
 <summary>Đáp án</summary>
