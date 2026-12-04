@@ -8,7 +8,7 @@ title: "SQL trong thực tế"
 summary: "Dùng SQL như khi đi làm: JSON trong PostgreSQL, kết nối từ ứng dụng, dữ liệu lớn, SQL và NoSQL, tối ưu truy vấn, bảo mật và chống SQL injection, rồi một dự án cuối trên DSC Shop. Cần học xong track SQL: database objects trước."
 language: vi
 level: advanced
-estimatedHours: 25
+estimatedHours: 22
 tags: [sql, postgresql, database]
 outcomes:
   - "Lưu và truy vấn JSON/JSONB, gọi SQL an toàn từ ứng dụng bằng tham số hóa"
